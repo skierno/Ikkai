@@ -2,8 +2,6 @@ import { useRef, useLayoutEffect } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
-gsap.registerPlugin(ScrollTrigger);
-
 interface MenuItem {
   name: string;
   price: string;
@@ -30,15 +28,21 @@ const MenuSection = ({
 }: MenuSectionProps) => {
   const sectionRef = useRef<HTMLElement>(null);
   const imageFrameRef = useRef<HTMLDivElement>(null);
+  const mobileImageRef = useRef<HTMLDivElement>(null);
   const headlineRef = useRef<HTMLHeadingElement>(null);
+  const mobileHeadlineRef = useRef<HTMLHeadingElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const mobilePanelRef = useRef<HTMLDivElement>(null);
   const itemsRef = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
     const section = sectionRef.current;
     const imageFrame = imageFrameRef.current;
+    const mobileImage = mobileImageRef.current;
     const headlineEl = headlineRef.current;
+    const mobileHeadlineEl = mobileHeadlineRef.current;
     const panel = panelRef.current;
+    const mobilePanel = mobilePanelRef.current;
 
     if (!section || !imageFrame || !headlineEl || !panel) return;
 
@@ -53,47 +57,43 @@ const MenuSection = ({
         }
       });
 
+      const allImages = [imageFrame, mobileImage].filter(Boolean);
+      const allHeadlines = [headlineEl, mobileHeadlineEl].filter(Boolean);
+      const allPanels = [panel, mobilePanel].filter(Boolean);
+
       // ENTRANCE (0% - 30%)
-      // Image frame enters from right
-      scrollTl.fromTo(imageFrame,
+      scrollTl.fromTo(allImages,
         { x: '18vw', opacity: 0, scale: 1.05 },
         { x: 0, opacity: 1, scale: 1, ease: 'none' },
         0
       );
 
-      // Headline enters from bottom
-      scrollTl.fromTo(headlineEl,
+      scrollTl.fromTo(allHeadlines,
         { y: '18vh', opacity: 0, rotateX: 25 },
         { y: 0, opacity: 1, rotateX: 0, ease: 'none' },
         0
       );
 
-      // Panel enters from right (slightly delayed)
-      scrollTl.fromTo(panel,
+      scrollTl.fromTo(allPanels,
         { x: '10vw', opacity: 0 },
         { x: 0, opacity: 1, ease: 'none' },
         0.05
       );
 
-      // SETTLE (30% - 70%): Elements hold position
-
       // EXIT (70% - 100%)
-      // Image frame exits to left
-      scrollTl.fromTo(imageFrame,
+      scrollTl.fromTo(allImages,
         { x: 0, opacity: 1, scale: 1 },
         { x: '-18vw', opacity: 0.35, scale: 0.97, ease: 'power2.in' },
         0.7
       );
 
-      // Headline exits to top
-      scrollTl.fromTo(headlineEl,
+      scrollTl.fromTo(allHeadlines,
         { y: 0, opacity: 1 },
         { y: '-18vh', opacity: 0.2, ease: 'power2.in' },
         0.7
       );
 
-      // Panel exits to right
-      scrollTl.fromTo(panel,
+      scrollTl.fromTo(allPanels,
         { x: 0, opacity: 1 },
         { x: '8vw', opacity: 0.2, ease: 'power2.in' },
         0.7
@@ -131,6 +131,7 @@ const MenuSection = ({
 
       {/* Image Frame - Mobile */}
       <div
+        ref={mobileImageRef}
         className="image-frame absolute md:hidden"
         style={{
           width: '92vw',
@@ -164,6 +165,7 @@ const MenuSection = ({
 
       {/* Headline - Mobile */}
       <h2
+        ref={mobileHeadlineRef}
         className="headline-display absolute text-center md:hidden"
         style={{
           fontSize: 'clamp(42px, 14vw, 72px)',
@@ -208,6 +210,7 @@ const MenuSection = ({
 
       {/* Content Panel - Mobile (Bottom Sheet Style) */}
       <div
+        ref={mobilePanelRef}
         className="content-panel absolute md:hidden p-4"
         style={{
           left: '4vw',

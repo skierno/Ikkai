@@ -2,35 +2,37 @@ import { useRef, useLayoutEffect } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
-gsap.registerPlugin(ScrollTrigger);
-
 const HeroSection = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const imageFrameRef = useRef<HTMLDivElement>(null);
+  const mobileImageRef = useRef<HTMLDivElement>(null);
   const headlineRef = useRef<HTMLHeadingElement>(null);
+  const mobileHeadlineRef = useRef<HTMLHeadingElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const mobilePanelRef = useRef<HTMLDivElement>(null);
   const scrollCueRef = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
     const section = sectionRef.current;
     const imageFrame = imageFrameRef.current;
+    const mobileImage = mobileImageRef.current;
     const headline = headlineRef.current;
+    const mobileHeadline = mobileHeadlineRef.current;
     const panel = panelRef.current;
+    const mobilePanel = mobilePanelRef.current;
     const scrollCue = scrollCueRef.current;
 
     if (!section || !imageFrame || !headline || !panel) return;
 
     const ctx = gsap.context(() => {
-      // Auto-play entrance animation on load
       const loadTl = gsap.timeline({ delay: 0.2 });
 
-      // Image frame entrance
-      loadTl.fromTo(imageFrame,
+      const allImages = [imageFrame, mobileImage].filter(Boolean);
+      loadTl.fromTo(allImages,
         { opacity: 0, scale: 1.06, y: 18 },
         { opacity: 1, scale: 1, y: 0, duration: 0.9, ease: 'power2.out' }
       );
 
-      // Headline entrance (word by word)
       const words = headline.querySelectorAll('.word');
       loadTl.fromTo(words,
         { opacity: 0, y: 40, rotateX: 35 },
@@ -38,14 +40,21 @@ const HeroSection = () => {
         '-=0.5'
       );
 
-      // Panel entrance
-      loadTl.fromTo(panel,
+      if (mobileHeadline) {
+        loadTl.fromTo(mobileHeadline,
+          { opacity: 0, y: 40 },
+          { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out' },
+          '-=0.8'
+        );
+      }
+
+      const allPanels = [panel, mobilePanel].filter(Boolean);
+      loadTl.fromTo(allPanels,
         { opacity: 0, x: 60 },
         { opacity: 1, x: 0, duration: 0.7, ease: 'power2.out' },
         '-=0.45'
       );
 
-      // Scroll cue
       if (scrollCue) {
         loadTl.fromTo(scrollCue,
           { opacity: 0 },
@@ -54,7 +63,6 @@ const HeroSection = () => {
         );
       }
 
-      // Scroll-driven exit animation
       const scrollTl = gsap.timeline({
         scrollTrigger: {
           trigger: section,
@@ -63,41 +71,33 @@ const HeroSection = () => {
           pin: true,
           scrub: 0.6,
           onLeaveBack: () => {
-            // Reset all elements to visible when scrolling back to top
-            gsap.set(imageFrame, { opacity: 1, x: 0, scale: 1 });
+            gsap.set([imageFrame, mobileImage].filter(Boolean), { opacity: 1, x: 0, scale: 1 });
             gsap.set(words, { opacity: 1, y: 0, rotateX: 0 });
-            gsap.set(panel, { opacity: 1, x: 0 });
+            if (mobileHeadline) gsap.set(mobileHeadline, { opacity: 1, y: 0 });
+            gsap.set([panel, mobilePanel].filter(Boolean), { opacity: 1, x: 0 });
             if (scrollCue) gsap.set(scrollCue, { opacity: 1 });
           }
         }
       });
 
-      // ENTRANCE (0% - 30%): Hold - elements already in settle state from load animation
-      // SETTLE (30% - 70%): Static - no animations
-
-      // EXIT (70% - 100%)
-      // Headline exit
-      scrollTl.fromTo(headline,
+      scrollTl.fromTo([headline, mobileHeadline].filter(Boolean),
         { y: 0, opacity: 1 },
         { y: '-28vh', opacity: 0, ease: 'power2.in' },
         0.7
       );
 
-      // Image frame exit
-      scrollTl.fromTo(imageFrame,
+      scrollTl.fromTo([imageFrame, mobileImage].filter(Boolean),
         { x: 0, scale: 1, opacity: 1 },
         { x: '-18vw', scale: 0.96, opacity: 0.35, ease: 'power2.in' },
         0.7
       );
 
-      // Panel exit
-      scrollTl.fromTo(panel,
+      scrollTl.fromTo([panel, mobilePanel].filter(Boolean),
         { x: 0, opacity: 1 },
         { x: '10vw', opacity: 0.2, ease: 'power2.in' },
         0.7
       );
 
-      // Scroll cue fade out early
       if (scrollCue) {
         scrollTl.to(scrollCue,
           { opacity: 0, duration: 0.1 },
@@ -150,6 +150,7 @@ const HeroSection = () => {
 
       {/* Image Frame - Mobile */}
       <div
+        ref={mobileImageRef}
         className="image-frame absolute md:hidden"
         style={{
           width: '92vw',
@@ -183,6 +184,7 @@ const HeroSection = () => {
 
       {/* Headline - Mobile */}
       <h1
+        ref={mobileHeadlineRef}
         className="headline-display absolute text-center md:hidden"
         style={{
           fontSize: 'clamp(48px, 15vw, 80px)',
@@ -223,6 +225,7 @@ const HeroSection = () => {
 
       {/* Content Panel - Mobile (Bottom Sheet Style) */}
       <div
+        ref={mobilePanelRef}
         className="content-panel absolute md:hidden p-5"
         style={{
           left: '4vw',

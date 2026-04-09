@@ -3,8 +3,6 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { MapPin, Phone, Clock, Car } from 'lucide-react';
 
-gsap.registerPlugin(ScrollTrigger);
-
 const VisitSection = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -188,7 +186,7 @@ const VisitSection = () => {
             style={{ height: '400px', minHeight: '400px' }}
           >
             <iframe
-              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2974.1234567890123!2d-88.147!3d41.7729!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x880e576c1c1c1c1c%3A0x1c1c1c1c1c1c1c1c!2s109%20S%20Main%20St%2C%20Naperville%2C%20IL%2060540!5e0!3m2!1sen!2sus!4v1234567890123!5m2!1sen!2sus"
+              src="https://maps.google.com/maps?q=109+S+Main+St,+Naperville,+IL+60540&t=&z=16&ie=UTF8&iwloc=&output=embed"
               width="100%"
               height="100%"
               style={{ border: 0, filter: 'grayscale(20%) contrast(1.1)' }}
