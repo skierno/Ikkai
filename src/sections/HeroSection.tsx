@@ -1,6 +1,5 @@
 import { useRef, useLayoutEffect } from 'react';
 import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 const HeroSection = () => {
   const sectionRef = useRef<HTMLElement>(null);

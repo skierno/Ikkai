@@ -1,6 +1,5 @@
 import { useRef, useLayoutEffect } from 'react';
 import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { MapPin, Phone, Clock, Car } from 'lucide-react';
 
 const VisitSection = () => {
