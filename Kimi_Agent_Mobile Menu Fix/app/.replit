@@ -1,0 +1,21 @@
+run = "npm run dev"
+entrypoint = "src/App.tsx"
+
+[packager]
+language = "nodejs"
+
+[packager.features]
+packageSearch = true
+guessImports = true
+
+[languages.typescript]
+pattern = "**/{*.ts,*.tsx}"
+syntax = "typescript"
+
+[languages.typescript.languageServer]
+start = "typescript-language-server --stdio"
+
+[deployment]
+build = ["npm install", "npm run build"]
+run = ["npx", "serve", "-s", "dist", "-l", "3000"]
+deploymentTarget = "static"
